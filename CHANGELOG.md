@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - 2026-11-02
+## [Unreleased] - 2026-12-16
 
 ### ✨ Features
 
@@ -190,6 +190,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 👷 CI/CD
 
+- call n8n webhooks on :8443 with auth headers (#435) (4500489)
 - **canary**: add twice-daily synthetic webhook ping for Intake Canary (#379) (db6bd35)
 - add weekly DRC end-to-end canary (#286) (3d2aa0f)
 - remove empty pre-commit artifact upload (c80c75b)
@@ -199,6 +200,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### 🔨 Chores
 
+- rollback manifest entry [skip ci] (e0525b6)
+- update CHANGELOG [skip ci] (57c9232)
 - **skills**: add verify skill (#367) (357629a)
 - update CHANGELOG [skip ci] (834324f)
 - rollback manifest entry [skip ci] (3c70c2e)
