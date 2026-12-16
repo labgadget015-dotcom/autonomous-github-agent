@@ -155,11 +155,17 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           WORKFLOW: ${{ github.workflow }}
           RUN_ID: ${{ github.run_id }}
+          # Empty on fork PRs (no secrets), so those are rejected with 403 by design.
+          N8N_CI_FEEDBACK_TOKEN: ${{ secrets.N8N_CI_FEEDBACK_TOKEN }}
         run: |
-          # n8n moved to the M900 on 2026-09-30; webhooks are public via Funnel at /n8n/webhook/*.
-          curl -s --max-time 15 -X POST https://m900-homelab.tail8e0dcd.ts.net/n8n/webhook/ci-feedback \
+          # n8n runs on the M900; its webhooks are reachable on :8443 only.
+          # Best effort: never fails the job, but a non-2xx is shown as a warning.
+          STATUS=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 \
+            -X POST https://m900-homelab.tail8e0dcd.ts.net:8443/n8n/webhook/ci-feedback \
             -H 'Content-Type: application/json' \
-            -d "{\"repo\":\"${REPO}\",\"conclusion\":\"${CONCLUSION}\",\"run_url\":\"${RUN_URL}\",\"workflow_name\":\"${WORKFLOW}\",\"run_id\":\"${RUN_ID}\"}" || true
+            -H "x-gadgetlab-ci-token: ${N8N_CI_FEEDBACK_TOKEN}" \
+            -d "{\"repo\":\"${REPO}\",\"conclusion\":\"${CONCLUSION}\",\"run_url\":\"${RUN_URL}\",\"workflow_name\":\"${WORKFLOW}\",\"run_id\":\"${RUN_ID}\"}") || true
+          [[ "$STATUS" =~ ^2 ]] || echo "::warning::n8n ci-feedback returned HTTP ${STATUS}"
 
   # Alert on coverage regression via the repo's regression_alert module.
   # Runs monitoring/regression_alert.py against coverage.xml from the test job

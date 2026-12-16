@@ -36,5 +36,5 @@ Live workflow IDs in gadgetlab.app.n8n.cloud. Import via n8n UI: Settings → Te
 
 ```
 DRC:        https://gadgetlab.app.n8n.cloud/webhook/github-agent-loop
-CI Feedback: https://gadgetlab.app.n8n.cloud/webhook/ci-feedback
+CI Feedback: https://m900-homelab.tail8e0dcd.ts.net:8443/n8n/webhook/ci-feedback (requires the `x-gadgetlab-ci-token` header)
 ```

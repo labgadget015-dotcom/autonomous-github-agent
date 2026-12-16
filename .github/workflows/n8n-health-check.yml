@@ -30,10 +30,11 @@ on:
 
 env:
   # DRC + Event Router moved off n8n Cloud to the M900 on 2026-09-30 (Cloud execution
-  # quota exhausted). Webhooks are public via Tailscale Funnel at /n8n/webhook/*; the rest
-  # of /n8n/ sits behind Caddy basic_auth, so the host probe sees 401 = up (<500).
-  DRC_WEBHOOK_URL: https://m900-homelab.tail8e0dcd.ts.net/n8n/webhook/github-agent-loop
-  N8N_HOST: https://m900-homelab.tail8e0dcd.ts.net/n8n/
+  # quota exhausted). Since 2026-12-16 the public listener is :8443 (:443 is private) and it
+  # serves exact webhook paths, not the rest of /n8n/. The host probe GETs the POST-only
+  # Event Router path: n8n answers 404 = up (<500); the proxy answers 502 if n8n is down.
+  DRC_WEBHOOK_URL: https://m900-homelab.tail8e0dcd.ts.net:8443/n8n/webhook/github-agent-loop
+  N8N_HOST: https://m900-homelab.tail8e0dcd.ts.net:8443/n8n/webhook/github-events
 
 jobs:
   health-check:
@@ -42,6 +43,9 @@ jobs:
       - name: Ping n8n DRC webhook
         id: drc_ping
         continue-on-error: true
+        env:
+          # The webhook node rejects calls without this header (403), health pings included.
+          N8N_AGENT_TOKEN: ${{ secrets.N8N_AGENT_TOKEN }}
         run: |
           # Alive = HTTP 2xx AND the Route Health Ping -> Pong body
           # ({"status":"alive","pong":true}). A 2xx without it means n8n answered
@@ -52,6 +56,7 @@ jobs:
               --max-time 30 \
               -X POST "$DRC_WEBHOOK_URL" \
               -H 'Content-Type: application/json' \
+              -H "x-gadgetlab-token: ${N8N_AGENT_TOKEN}" \
               -d '{"source":"health-check","event":"ping","repository":"health-monitor"}' \
               || true   # curl already printed 000 on transport failure
           }
@@ -77,7 +82,7 @@ jobs:
         id: router_ping
         continue-on-error: true
         run: |
-          # Host root only: proves the server answers HTTP, nothing more.
+          # GET on a POST-only webhook path: proves n8n answers HTTP, nothing more.
           # `|| true` is load-bearing: with the host down curl exits non-zero
           # (2026-11-01: exit 35), bash -e killed this step before alive=false
           # was written, and the Slack alert below was skipped. curl -w already
@@ -131,11 +136,6 @@ jobs:
                       \"type\": \"button\",
                       \"text\": {\"type\": \"plain_text\", \"text\": \"View Workflow Run\"},
                       \"url\": \"${RUN_URL}\"
-                    },
-                    {
-                      \"type\": \"button\",
-                      \"text\": {\"type\": \"plain_text\", \"text\": \"n8n Dashboard\"},
-                      \"url\": \"${N8N_HOST}\"
                     }
                   ]
                 }
