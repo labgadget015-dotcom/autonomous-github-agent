@@ -1,5 +1,19 @@
 # Rollback Manifest
 
+## 4500489 — 2026-12-16 13:29 timezone.utc
+
+- **SHA**: `4500489cefd7b579d82074c742d0c94ae1631e2d`
+- **Author**: Gadget Lab
+- **Message**: ci: call n8n webhooks on :8443 with auth headers (#435)
+- **Files changed**: 3 file(s)
+
+**Changed files:**
+- `.github/workflows/ai_agent_workflow.yml`
+- `.github/workflows/n8n-health-check.yml`
+- `n8n-templates/README.md`
+
+---
+
 ## 357629a — 2026-11-02 05:52 timezone.utc
 
 - **SHA**: `357629a668f0e6e2873146c6f353d9ab4dabb97e`
